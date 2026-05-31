@@ -1,96 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 
-const initialStudents = [
-  {
-    id: 'REQ-1027',
-    name: 'Sarah Mitchell',
-    nic: '950824-11-4532',
-    program: 'Computer Science',
-    score: 98,
-    liveness: 'Live',
-    submitted: '2026-03-25 09:14 AM',
-    risk: 'Low',
-    documents: ['NIC front', 'NIC back', 'Enrollment letter'],
-    notes: 'Face match is strong. No duplicate identity signals found.',
-  },
-  {
-    id: 'REQ-1028',
-    name: 'James Wilson',
-    nic: '980512-06-7823',
-    program: 'Business Analytics',
-    score: 96,
-    liveness: 'Live',
-    submitted: '2026-03-25 09:22 AM',
-    risk: 'Low',
-    documents: ['NIC front', 'NIC back', 'Enrollment letter'],
-    notes: 'Identity documents are readable and match submitted details.',
-  },
-  {
-    id: 'REQ-1029',
-    name: 'Emily Rodriguez',
-    nic: '991203-08-2145',
-    program: 'Biomedical Science',
-    score: 94,
-    liveness: 'Live',
-    submitted: '2026-03-25 09:35 AM',
-    risk: 'Medium',
-    documents: ['NIC front', 'Student photo', 'Enrollment letter'],
-    notes: 'Slight lighting mismatch. Manual review recommended before approval.',
-  },
-  {
-    id: 'REQ-1030',
-    name: 'Michael Chen',
-    nic: '970318-04-9876',
-    program: 'Cybersecurity',
-    score: 92,
-    liveness: 'Live',
-    submitted: '2026-03-25 09:48 AM',
-    risk: 'Medium',
-    documents: ['NIC front', 'NIC back', 'Enrollment letter'],
-    notes: 'All required documents are present. Photo quality is acceptable.',
-  },
-  {
-    id: 'REQ-1031',
-    name: 'Aisha Patel',
-    nic: '000607-03-5421',
-    program: 'Data Science',
-    score: 89,
-    liveness: 'Uncertain',
-    submitted: '2026-03-25 10:12 AM',
-    risk: 'High',
-    documents: ['NIC front', 'Student photo'],
-    notes: 'Liveness result is uncertain and one document image is low contrast.',
-  },
-]
+// ─── Constants ───────────────────────────────────────────────────────────────
+const API = `http://${window.location.hostname}:5000/api/verifier`
 
-const alerts = [
-  {
-    type: 'warning',
-    title: 'High Volume Alert',
-    message: '15 new verification requests in the last hour. Queue is building up.',
-    time: '2026-03-25 10:30 AM',
-  },
-  {
-    type: 'info',
-    title: 'System Maintenance Scheduled',
-    message: 'Scheduled maintenance window: March 26, 2026, 2:00 AM - 4:00 AM.',
-    time: '2026-03-25 08:15 AM',
-  },
-  {
-    type: 'danger',
-    title: 'Blockchain Network Delay',
-    message:
-      'Polygon network experiencing delays. Verification proofs may take longer to record.',
-    time: '2026-03-24 11:45 PM',
-  },
-  {
-    type: 'info',
-    title: 'Policy Update',
-    message: 'New data retention policies effective from April 1, 2026. Please review updated guidelines.',
-    time: '2026-03-24 09:00 AM',
-  },
-]
+function authHeaders() {
+  const token = localStorage.getItem('verifierToken')
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  }
+}
 
 const navItems = [
   { id: 'queue', label: 'Pending Queue', icon: 'clock' },
@@ -99,11 +19,10 @@ const navItems = [
   { id: 'feedback', label: 'Feedback', icon: 'message' },
 ]
 
+// ─── SVG Icon helper ──────────────────────────────────────────────────────────
 function Icon({ name }) {
   const paths = {
-    shield: (
-      <path d="M12 3.3 5.5 6.1v5.1c0 4 2.7 7.7 6.5 8.8 3.8-1.1 6.5-4.8 6.5-8.8V6.1L12 3.3Z" />
-    ),
+    shield: <path d="M12 3.3 5.5 6.1v5.1c0 4 2.7 7.7 6.5 8.8 3.8-1.1 6.5-4.8 6.5-8.8V6.1L12 3.3Z" />,
     clock: (
       <>
         <circle cx="12" cy="12" r="8.5" />
@@ -122,9 +41,7 @@ function Icon({ name }) {
         <path d="M12 9v4M12 16h.01" />
       </>
     ),
-    message: (
-      <path d="M5 6h14v9H9l-4 4V6Z" />
-    ),
+    message: <path d="M5 6h14v9H9l-4 4V6Z" />,
     check: (
       <>
         <circle cx="12" cy="12" r="8.5" />
@@ -148,8 +65,31 @@ function Icon({ name }) {
         <path d="M9 5H5v14h4M14 8l4 4-4 4M18 12H9" />
       </>
     ),
+    signin: (
+      <>
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" />
+      </>
+    ),
+    lock: (
+      <>
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </>
+    ),
+    refresh: (
+      <>
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+      </>
+    ),
+    image: (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <circle cx="8.5" cy="8.5" r="1.5" />
+        <path d="m21 15-5-5L5 21" />
+      </>
+    ),
   }
-
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
       {paths[name]}
@@ -157,13 +97,36 @@ function Icon({ name }) {
   )
 }
 
+// ─── Login ────────────────────────────────────────────────────────────────────
 function Login({ onLogin }) {
-  const [username, setUsername] = useState('john.smith')
-  const [password, setPassword] = useState('password')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-    onLogin(username.trim() || 'Verifier')
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch(`${API}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setError(data.error || 'Login failed. Please check your credentials.')
+        return
+      }
+      localStorage.setItem('verifierToken', data.token)
+      localStorage.setItem('verifierUser', JSON.stringify(data.verifier))
+      onLogin(data.verifier)
+    } catch {
+      setError('Unable to reach the server. Make sure the backend is running.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -179,28 +142,47 @@ function Login({ onLogin }) {
 
         <form className="login-card" onSubmit={handleSubmit}>
           <h2>Verifier Login</h2>
-          <label>
-            Username
-            <input
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              placeholder="john.smith"
-            />
+          {error && (
+            <p style={{ color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 8, padding: '0.6rem 0.9rem', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
+              {error}
+            </p>
+          )}
+          <label style={{ gap: '6px' }}>
+            Email Address
+            <div className="input-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <div style={{ position: 'absolute', left: '16px', color: '#94a3b8', display: 'flex' }}>
+                <Icon name="user" />
+              </div>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="verifier@ms.sab.ac.lk"
+                required
+                style={{ paddingLeft: '48px', background: '#eef2f6', border: '1px solid #dbe4ed', borderRadius: '8px', minHeight: '52px', fontWeight: '500' }}
+              />
+            </div>
           </label>
-          <label>
+          <label style={{ gap: '6px' }}>
             Password
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="password"
-            />
+            <div className="input-wrapper" style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <div style={{ position: 'absolute', left: '16px', color: '#94a3b8', display: 'flex' }}>
+                <Icon name="lock" />
+              </div>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                required
+                style={{ paddingLeft: '48px', background: '#eef2f6', border: '1px solid #dbe4ed', borderRadius: '8px', minHeight: '52px', fontWeight: '500' }}
+              />
+            </div>
           </label>
-          <button className="primary-button" type="submit">
-            <Icon name="signout" />
-            Sign In
+          <button className="primary-button" type="submit" disabled={loading} style={{ marginTop: '10px', minHeight: '56px', fontSize: '1.1rem' }}>
+            <Icon name="signin" />
+            {loading ? 'Signing in…' : 'Sign In'}
           </button>
-          <p className="helper-text">Demo credentials: any username and password</p>
         </form>
 
         <p className="security-note">Authorized personnel only. All actions are logged and audited.</p>
@@ -209,7 +191,8 @@ function Login({ onLogin }) {
   )
 }
 
-function Sidebar({ activePage, onNavigate, onLogout, userName }) {
+// ─── Sidebar ──────────────────────────────────────────────────────────────────
+function Sidebar({ activePage, onNavigate, onLogout, verifier }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-title">Identity Verifier</div>
@@ -227,9 +210,9 @@ function Sidebar({ activePage, onNavigate, onLogout, userName }) {
         ))}
       </nav>
       <button className="profile-link" type="button" onClick={() => onNavigate('profile')}>
-        <span className="avatar">{userName.slice(0, 1).toUpperCase()}</span>
+        <span className="avatar">{(verifier?.name || 'V').slice(0, 1).toUpperCase()}</span>
         <span>
-          <strong>{userName}</strong>
+          <strong>{verifier?.name || 'Verifier'}</strong>
           <small>View Profile</small>
         </span>
       </button>
@@ -241,19 +224,16 @@ function Sidebar({ activePage, onNavigate, onLogout, userName }) {
   )
 }
 
-function DashboardShell({ activePage, children, onNavigate, onLogout, userName }) {
+// ─── Shell ────────────────────────────────────────────────────────────────────
+function DashboardShell({ activePage, children, onNavigate, onLogout, verifier }) {
   return (
     <div className="app-shell">
-      <Sidebar
-        activePage={activePage}
-        onNavigate={onNavigate}
-        onLogout={onLogout}
-        userName={userName}
-      />
+      <Sidebar activePage={activePage} onNavigate={onNavigate} onLogout={onLogout} verifier={verifier} />
       <div className="workspace">
         <div className="workspace-scroll">{children}</div>
         <footer className="footer-warning">
-          <span>!</span> Do not store personal images permanently. <a href="#guidelines">Review guidelines</a>
+          <span>!</span> Do not store personal images permanently.{' '}
+          <a href="#guidelines">Review guidelines</a>
         </footer>
       </div>
     </div>
@@ -273,57 +253,78 @@ function PageCard({ title, subtitle, children, className = '' }) {
 }
 
 function StatusBadge({ status }) {
-  const className = status === 'Live' ? 'success' : 'warning'
+  const map = { Approved: 'success', Rejected: 'danger', Pending: 'warning' }
+  const iconMap = { Approved: 'check', Rejected: 'alert', Pending: 'clock' }
   return (
-    <span className={`status-badge ${className}`}>
-      <Icon name={status === 'Live' ? 'check' : 'clock'} />
+    <span className={`status-badge ${map[status] || 'warning'}`}>
+      <Icon name={iconMap[status] || 'clock'} />
       {status}
     </span>
   )
 }
 
-function QueuePage({ students, selectedId, onSelect, onDecision }) {
-  const selectedStudent = students.find((student) => student.id === selectedId)
+// ─── Queue Page ───────────────────────────────────────────────────────────────
+function QueuePage({ queue, loading, selectedId, onSelect, onDecision, onRefresh }) {
+  const selectedStudent = queue.find((s) => s.id === selectedId)
+  const [notes, setNotes] = useState('')
+  const [deciding, setDeciding] = useState(false)
+
+  async function handleDecision(decision) {
+    if (!selectedStudent) return
+    setDeciding(true)
+    await onDecision(decision, selectedStudent, notes)
+    setNotes('')
+    setDeciding(false)
+  }
 
   return (
     <div className="queue-layout">
-      <PageCard title="Verification Queue" subtitle={`${students.length} pending requests`} className="queue-card">
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Student Name</th>
-                <th>NIC Number</th>
-                <th>AI Match Score (%)</th>
-                <th>Liveness Status</th>
-                <th>Submit Time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((student) => (
-                <tr
-                  className={selectedId === student.id ? 'selected' : ''}
-                  key={student.id}
-                  onClick={() => onSelect(student.id)}
-                >
-                  <td>
-                    <button type="button" onClick={() => onSelect(student.id)}>
-                      {student.name}
-                    </button>
-                  </td>
-                  <td>{student.nic}</td>
-                  <td>
-                    <strong>{student.score}%</strong>
-                  </td>
-                  <td>
-                    <StatusBadge status={student.liveness} />
-                  </td>
-                  <td>{student.submitted}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <PageCard
+        title="Verification Queue"
+        subtitle={loading ? 'Loading…' : `${queue.length} pending request${queue.length !== 1 ? 's' : ''}`}
+        className="queue-card"
+      >
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.75rem' }}>
+          <button className="primary-button" style={{ fontSize: '0.8rem', padding: '0.4rem 0.9rem' }} onClick={onRefresh} disabled={loading}>
+            <Icon name="refresh" /> Refresh
+          </button>
         </div>
+        {loading ? (
+          <div className="large-empty">Loading verification queue…</div>
+        ) : queue.length === 0 ? (
+          <div className="large-empty">✅ No pending verification requests. Queue is clear!</div>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>NIC Number</th>
+                  <th>Programme</th>
+                  <th>Submitted</th>
+                </tr>
+              </thead>
+              <tbody>
+                {queue.map((student) => (
+                  <tr
+                    className={selectedId === student.id ? 'selected' : ''}
+                    key={student.id}
+                    onClick={() => onSelect(student.id)}
+                  >
+                    <td>
+                      <button type="button" onClick={() => onSelect(student.id)}>
+                        {student.name}
+                      </button>
+                    </td>
+                    <td>{student.nic}</td>
+                    <td>{student.program}</td>
+                    <td>{student.submitted}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </PageCard>
 
       <aside className="review-panel">
@@ -334,54 +335,86 @@ function QueuePage({ students, selectedId, onSelect, onDecision }) {
               <div>
                 <h2>{selectedStudent.name}</h2>
                 <p>{selectedStudent.program}</p>
+                <p style={{ fontSize: '0.8rem', color: '#6b7280' }}>{selectedStudent.email}</p>
               </div>
             </div>
             <dl className="detail-list">
               <div>
                 <dt>Request ID</dt>
-                <dd>{selectedStudent.id}</dd>
+                <dd style={{ fontSize: '0.75rem', wordBreak: 'break-all' }}>{selectedStudent.id}</dd>
               </div>
               <div>
                 <dt>NIC Number</dt>
                 <dd>{selectedStudent.nic}</dd>
               </div>
               <div>
-                <dt>Risk Level</dt>
-                <dd>{selectedStudent.risk}</dd>
+                <dt>Submitted</dt>
+                <dd>{selectedStudent.submitted}</dd>
               </div>
-              <div>
-                <dt>AI Match Score</dt>
-                <dd>{selectedStudent.score}%</dd>
-              </div>
+              {selectedStudent.score != null && (
+                <div>
+                  <dt>AI Match Score</dt>
+                  <dd>{selectedStudent.score}%</dd>
+                </div>
+              )}
             </dl>
-            <div className="document-list">
-              <h3>Documents Received</h3>
-              {selectedStudent.documents.map((document) => (
-                <span key={document}>{document}</span>
-              ))}
-            </div>
+
+            {/* Verification images */}
+            {(selectedStudent.idImageUrl || selectedStudent.selfieImageUrl) && (
+              <div className="document-list">
+                <h3>Submitted Documents</h3>
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  {selectedStudent.idImageUrl && (
+                    <a href={selectedStudent.idImageUrl} target="_blank" rel="noreferrer"
+                      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: '#4f46e5' }}>
+                      <img src={selectedStudent.idImageUrl} alt="ID Document"
+                        style={{ width: 110, height: 75, objectFit: 'cover', borderRadius: 8, border: '1px solid #e5e7eb' }} />
+                      NIC / ID Card
+                    </a>
+                  )}
+                  {selectedStudent.selfieImageUrl && (
+                    <a href={selectedStudent.selfieImageUrl} target="_blank" rel="noreferrer"
+                      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', color: '#4f46e5' }}>
+                      <img src={selectedStudent.selfieImageUrl} alt="Selfie"
+                        style={{ width: 75, height: 75, objectFit: 'cover', borderRadius: '50%', border: '1px solid #e5e7eb' }} />
+                      Live Selfie
+                    </a>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="review-note">
-              <h3>Review Notes</h3>
-              <p>{selectedStudent.notes}</p>
+              <h3>Verifier Notes (optional)</h3>
+              <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Add any notes about this verification decision…"
+                rows={3}
+                style={{ width: '100%', resize: 'vertical', borderRadius: 8, border: '1px solid #d1d5db', padding: '0.5rem', fontSize: '0.85rem' }}
+              />
             </div>
+
             <div className="decision-actions">
-              <button type="button" className="approve" onClick={() => onDecision('Approved', selectedStudent)}>
-                Approve
+              <button type="button" className="approve" disabled={deciding} onClick={() => handleDecision('Approved')}>
+                {deciding ? '…' : 'Approve'}
               </button>
-              <button type="button" className="reject" onClick={() => onDecision('Rejected', selectedStudent)}>
-                Reject
+              <button type="button" className="reject" disabled={deciding} onClick={() => handleDecision('Rejected')}>
+                {deciding ? '…' : 'Reject'}
               </button>
             </div>
           </>
         ) : (
-          <div className="empty-state">Select a student from the queue to view details</div>
+          <div className="empty-state">Select a student from the queue to view details and images</div>
         )}
       </aside>
     </div>
   )
 }
 
-function HistoryPage({ history }) {
+// ─── History Page ─────────────────────────────────────────────────────────────
+function HistoryPage({ history, loading }) {
+  if (loading) return <div className="large-empty">Loading history…</div>
   return (
     <PageCard title="My History" subtitle="Your recent verification decisions" className="full-card">
       {history.length ? (
@@ -390,31 +423,39 @@ function HistoryPage({ history }) {
             <article className="history-item" key={`${item.id}-${item.decidedAt}`}>
               <div>
                 <h2>{item.name}</h2>
-                <p>{item.nic}</p>
+                <p>{item.nic} · {item.program}</p>
+                {item.notes && <p style={{ fontSize: '0.78rem', color: '#6b7280', marginTop: '0.25rem' }}>Note: {item.notes}</p>}
               </div>
-              <span className={`decision-pill ${item.decision.toLowerCase()}`}>{item.decision}</span>
+              <StatusBadge status={item.decision} />
               <time>{item.decidedAt}</time>
             </article>
           ))}
         </div>
       ) : (
-        <div className="large-empty">No verification history yet. Approved or rejected students will appear here.</div>
+        <div className="large-empty">No verification history yet. Decisions will appear here after you approve or reject requests.</div>
       )}
     </PageCard>
   )
 }
 
+// ─── Alerts Page ──────────────────────────────────────────────────────────────
+const staticAlerts = [
+  { type: 'info', title: 'System Connected', message: 'Verifier dashboard is successfully connected to the live backend database.', time: new Date().toLocaleString() },
+  { type: 'warning', title: 'Image Review Reminder', message: 'Always verify both the ID document and live selfie match before approving.', time: '' },
+  { type: 'info', title: 'Audit Logging Active', message: 'All approval and rejection decisions are automatically logged to the audit trail.', time: '' },
+]
+
 function AlertsPage() {
   return (
-    <PageCard title="System Alerts" subtitle={`${alerts.length} active alerts`} className="full-card">
+    <PageCard title="System Alerts" subtitle={`${staticAlerts.length} notices`} className="full-card">
       <div className="alerts-list">
-        {alerts.map((alert) => (
+        {staticAlerts.map((alert) => (
           <article className={`alert-card ${alert.type}`} key={alert.title}>
             <Icon name={alert.type === 'warning' ? 'alert' : 'clock'} />
             <div>
               <h2>{alert.title}</h2>
               <p>{alert.message}</p>
-              <time>{alert.time}</time>
+              {alert.time && <time>{alert.time}</time>}
             </div>
           </article>
         ))}
@@ -423,6 +464,7 @@ function AlertsPage() {
   )
 }
 
+// ─── Feedback Page ────────────────────────────────────────────────────────────
 function FeedbackPage() {
   const [category, setCategory] = useState('Bug Report')
   const [feedback, setFeedback] = useState('')
@@ -439,7 +481,7 @@ function FeedbackPage() {
       <form className="feedback-form" onSubmit={handleSubmit}>
         <label>
           Category
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
             <option>Bug Report</option>
             <option>Feature Request</option>
             <option>Improvement Suggestion</option>
@@ -448,12 +490,7 @@ function FeedbackPage() {
         </label>
         <label>
           Your Feedback
-          <textarea
-            value={feedback}
-            onChange={(event) => setFeedback(event.target.value)}
-            placeholder="Please describe your feedback in detail..."
-            required
-          />
+          <textarea value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="Please describe your feedback in detail…" required />
         </label>
         <button className="primary-button wide" type="submit">
           <Icon name="send" />
@@ -464,79 +501,62 @@ function FeedbackPage() {
       <section className="contact-box">
         <h2>Contact Information</h2>
         <p>For urgent issues, contact IT Support:</p>
-        <p>
-          Email: <a href="mailto:support@university.edu">support@university.edu</a>
-        </p>
-        <p>Phone: +1 (555) 123-4567</p>
+        <p>Email: <a href="mailto:support@sab.ac.lk">support@sab.ac.lk</a></p>
       </section>
     </PageCard>
   )
 }
 
-function ProfilePage({ history, onLogout, userName }) {
-  const approvedToday = history.filter((item) => item.decision === 'Approved').length
-  const rejectedToday = history.filter((item) => item.decision === 'Rejected').length
-
+// ─── Profile Page ─────────────────────────────────────────────────────────────
+function ProfilePage({ verifier, stats, historyCount, onLogout }) {
   return (
     <PageCard title="My Profile" subtitle="Verifier account information" className="profile-card">
       <section className="profile-hero">
-        <span className="avatar extra-large">{userName.slice(0, 1).toUpperCase()}</span>
+        <span className="avatar extra-large">{(verifier?.name || 'V').slice(0, 1).toUpperCase()}</span>
         <div>
-          <h2>{userName}</h2>
-          <p>Senior Identity Verifier</p>
-          <p>@{userName.toLowerCase().replaceAll(' ', '.')}</p>
-          <p>Student Affairs</p>
-          <p>Member since January 15, 2025</p>
+          <h2>{verifier?.name || 'Verifier'}</h2>
+          <p>{verifier?.role === 'verifier' ? 'Identity Verifier' : verifier?.role}</p>
+          <p>{verifier?.email}</p>
+          <p>{verifier?.department || 'Student Affairs'}</p>
+          <p>Employee ID: {verifier?.employeeId || '—'}</p>
         </div>
       </section>
 
       <h3 className="section-label">Performance Statistics</h3>
       <div className="stats-grid">
         <div className="stat-card blue">
-          <strong>{147 + history.length}</strong>
+          <strong>{stats.total}</strong>
           <span>Total Verified</span>
         </div>
         <div className="stat-card green">
-          <strong>{12 + approvedToday}</strong>
-          <span>Approved Today</span>
+          <strong>{stats.approved}</strong>
+          <span>Approved</span>
         </div>
         <div className="stat-card red">
-          <strong>{3 + rejectedToday}</strong>
-          <span>Rejected Today</span>
+          <strong>{stats.rejected}</strong>
+          <span>Rejected</span>
         </div>
         <div className="stat-card purple">
-          <strong>98.5%</strong>
-          <span>Accuracy Rate</span>
+          <strong>{historyCount}</strong>
+          <span>This Session</span>
         </div>
       </div>
 
       <h3 className="section-label">Account Details</h3>
       <dl className="account-box">
         <div>
-          <dt>Avg. Processing Time:</dt>
-          <dd>2.3 min</dd>
+          <dt>Department:</dt>
+          <dd>{verifier?.department || '—'}</dd>
         </div>
         <div>
-          <dt>Certification Level:</dt>
-          <dd>Level 3 - Advanced</dd>
+          <dt>Employee ID:</dt>
+          <dd>{verifier?.employeeId || '—'}</dd>
         </div>
         <div>
           <dt>Last Login:</dt>
-          <dd>Today, 09:00 AM</dd>
+          <dd>{verifier?.lastLogin ? new Date(verifier.lastLogin).toLocaleString() : 'Just now'}</dd>
         </div>
       </dl>
-
-      <h3 className="section-label">Achievements</h3>
-      <div className="achievement-list">
-        <div>
-          <strong>100+ Verifications</strong>
-          <span>Completed 100 student certifications</span>
-        </div>
-        <div>
-          <strong>Accuracy Expert</strong>
-          <span>Maintained 98%+ accuracy for 30 days</span>
-        </div>
-      </div>
 
       <button className="danger-button" type="button" onClick={onLogout}>
         <Icon name="signout" />
@@ -546,83 +566,154 @@ function ProfilePage({ history, onLogout, userName }) {
   )
 }
 
+// ─── Root App ─────────────────────────────────────────────────────────────────
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [userName, setUserName] = useState('Dsff')
+  const [verifier, setVerifier] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('verifierUser')) } catch { return null }
+  })
+  const [isLoggedIn, setIsLoggedIn] = useState(() => !!localStorage.getItem('verifierToken'))
   const [activePage, setActivePage] = useState('queue')
-  const [students, setStudents] = useState(initialStudents)
-  const [selectedId, setSelectedId] = useState(initialStudents[0].id)
+
+  // Queue state
+  const [queue, setQueue] = useState([])
+  const [queueLoading, setQueueLoading] = useState(false)
+  const [selectedId, setSelectedId] = useState('')
+
+  // History state
   const [history, setHistory] = useState([])
+  const [historyLoading, setHistoryLoading] = useState(false)
+
+  // Stats state
+  const [stats, setStats] = useState({ total: 0, approved: 0, rejected: 0 })
 
   const pageTitle = useMemo(
     () => navItems.find((item) => item.id === activePage)?.label ?? 'My Profile',
     [activePage],
   )
 
-  function handleLogin(name) {
-    setUserName(name)
+  const fetchQueue = useCallback(async () => {
+    setQueueLoading(true)
+    try {
+      const res = await fetch(`${API}/queue`, { headers: authHeaders() })
+      if (res.status === 401) { handleLogout(); return }
+      const data = await res.json()
+      const q = data.queue || []
+      setQueue(q)
+      if (q.length > 0 && !selectedId) setSelectedId(q[0].id)
+    } catch (err) {
+      console.error('Failed to load queue:', err)
+    } finally {
+      setQueueLoading(false)
+    }
+  }, [selectedId])
+
+  const fetchHistory = useCallback(async () => {
+    setHistoryLoading(true)
+    try {
+      const res = await fetch(`${API}/history`, { headers: authHeaders() })
+      if (res.status === 401) { handleLogout(); return }
+      const data = await res.json()
+      setHistory(data.history || [])
+    } catch (err) {
+      console.error('Failed to load history:', err)
+    } finally {
+      setHistoryLoading(false)
+    }
+  }, [])
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const res = await fetch(`${API}/stats`, { headers: authHeaders() })
+      if (!res.ok) return
+      const data = await res.json()
+      setStats({ total: data.total || 0, approved: data.approved || 0, rejected: data.rejected || 0 })
+    } catch { /* silent */ }
+  }, [])
+
+  useEffect(() => {
+    if (!isLoggedIn) return
+    fetchQueue()
+    fetchHistory()
+    fetchStats()
+  }, [isLoggedIn])
+
+  function handleLogin(verifierData) {
+    setVerifier(verifierData)
     setIsLoggedIn(true)
     window.scrollTo({ top: 0, left: 0 })
   }
 
   function handleLogout() {
+    localStorage.removeItem('verifierToken')
+    localStorage.removeItem('verifierUser')
     setIsLoggedIn(false)
+    setVerifier(null)
     setActivePage('queue')
+    setQueue([])
+    setHistory([])
+    setSelectedId('')
     window.scrollTo({ top: 0, left: 0 })
   }
 
   function handleNavigate(page) {
     setActivePage(page)
+    if (page === 'queue') fetchQueue()
+    if (page === 'history') fetchHistory()
+    if (page === 'profile') fetchStats()
     window.scrollTo({ top: 0, left: 0 })
   }
 
-  function handleDecision(decision, student) {
-    setHistory((items) => [
-      {
-        ...student,
-        decision,
-        decidedAt: new Date().toLocaleString([], {
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-        }),
-      },
-      ...items,
-    ])
-    setStudents((items) => items.filter((item) => item.id !== student.id))
-    const nextStudent = students.find((item) => item.id !== student.id)
-    setSelectedId(nextStudent?.id ?? '')
-    setActivePage('history')
-    window.scrollTo({ top: 0, left: 0 })
+  async function handleDecision(decision, student, notes) {
+    try {
+      const res = await fetch(`${API}/queue/${student.id}/decide`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ decision, notes }),
+      })
+      if (!res.ok) {
+        const err = await res.json()
+        alert(`Error: ${err.error || 'Decision failed'}`)
+        return
+      }
+      // Optimistically remove from queue
+      setQueue((prev) => prev.filter((s) => s.id !== student.id))
+      const next = queue.find((s) => s.id !== student.id)
+      setSelectedId(next?.id ?? '')
+
+      // Add to local history immediately
+      const now = new Date().toLocaleString()
+      setHistory((prev) => [{ ...student, decision, decidedAt: now, notes }, ...prev])
+
+      setActivePage('history')
+      window.scrollTo({ top: 0, left: 0 })
+
+      // Refresh stats in background
+      fetchStats()
+    } catch {
+      alert('Network error. Please try again.')
+    }
   }
 
-  if (!isLoggedIn) {
-    return <Login onLogin={handleLogin} />
-  }
+  if (!isLoggedIn) return <Login onLogin={handleLogin} />
 
   return (
-    <DashboardShell
-      activePage={activePage}
-      onNavigate={handleNavigate}
-      onLogout={handleLogout}
-      userName={userName}
-    >
+    <DashboardShell activePage={activePage} onNavigate={handleNavigate} onLogout={handleLogout} verifier={verifier}>
       <div className="mobile-page-title">{pageTitle}</div>
       {activePage === 'queue' && (
         <QueuePage
-          students={students}
+          queue={queue}
+          loading={queueLoading}
           selectedId={selectedId}
           onSelect={setSelectedId}
           onDecision={handleDecision}
+          onRefresh={fetchQueue}
         />
       )}
-      {activePage === 'history' && <HistoryPage history={history} />}
+      {activePage === 'history' && <HistoryPage history={history} loading={historyLoading} />}
       {activePage === 'alerts' && <AlertsPage />}
       {activePage === 'feedback' && <FeedbackPage />}
       {activePage === 'profile' && (
-        <ProfilePage history={history} onLogout={handleLogout} userName={userName} />
+        <ProfilePage verifier={verifier} stats={stats} historyCount={history.length} onLogout={handleLogout} />
       )}
     </DashboardShell>
   )
