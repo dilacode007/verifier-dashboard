@@ -195,11 +195,22 @@
 .main-content {
   flex-grow: 1;
   margin-left: var(--sidebar-width);
-  padding: 40px 48px;
+  padding: 72px 48px 40px 48px;
   min-height: 100vh;
   padding-bottom: calc(var(--footer-height) + 60px);
   position: relative;
   overflow-y: auto;
+}
+
+/* Floating Actions Bar above page-header */
+.quick-actions-bar {
+  position: absolute;
+  right: 48px;
+  top: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 10;
 }
 
 /* Common Page Title and Header layout */
@@ -1312,5 +1323,11 @@
   .main-content {
     margin-left: 72px;
     padding: 24px 20px;
+  }
+  .quick-actions-bar {
+    position: static;
+    margin-bottom: 16px;
+    justify-content: flex-end;
+    width: 100%;
   }
 }

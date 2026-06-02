@@ -351,7 +351,7 @@ export default function App() {
           {/* Core Content Area */}
           <main className="main-content">
             {/* Quick Profile Tab Link */}
-            <div style={{ position: 'absolute', right: '48px', top: '40px', display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <div className="quick-actions-bar">
               {activeTab !== 'profile' && (
                 <button 
                   onClick={() => setActiveTab('profile')} 
