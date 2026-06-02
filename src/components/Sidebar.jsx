@@ -54,8 +54,12 @@ export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggl
           title="View your profile"
           style={{ width: '100%', margin: 0, justifyContent: isCollapsed ? 'center' : 'flex-start', padding: isCollapsed ? '12px 0' : '12px' }}
         >
-          <div className="avatar-badge-circle">
-            {currentProfile.name.charAt(0)}
+          <div className="avatar-badge-circle" style={{ overflow: 'hidden', padding: 0 }}>
+            <img 
+              src={currentProfile.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentProfile.name)}&background=021634&color=fff&size=128`} 
+              alt={currentProfile.name}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
           </div>
           {!isCollapsed && (
             <div className="profile-trigger-info">

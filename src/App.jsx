@@ -251,7 +251,11 @@ export default function App() {
         return <Feedback onAddToast={addToast} />;
       case 'profile':
       default:
-        return <MyProfile stats={stats} profile={currentProfile} onSignOut={handleSignOut} />;
+        return <MyProfile stats={stats} profile={currentProfile} onSignOut={handleSignOut} onProfileUpdate={(p) => {
+          const updated = { ...currentProfile, ...p };
+          setCurrentProfile(updated);
+          localStorage.setItem('verifierUser', JSON.stringify(updated));
+        }} />;
     }
   };
 

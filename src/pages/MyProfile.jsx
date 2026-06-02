@@ -1,7 +1,90 @@
-import React from 'react';
-import { User, Mail, Shield, Calendar, Award, CheckCircle, Clock } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { User, Mail, Shield, Calendar, Award, CheckCircle, Clock, Upload, Edit2, Check, X } from 'lucide-react';
 
-export default function MyProfile({ stats, profile, onSignOut }) {
+const API = 'http://localhost:5000/api/verifier';
+
+export default function MyProfile({ stats, profile, onSignOut, onProfileUpdate }) {
+  const fileInputRef = useRef(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [editedName, setEditedName] = useState(profile.name);
+  const [isSavingName, setIsSavingName] = useState(false);
+
+  React.useEffect(() => {
+    setEditedName(profile.name);
+  }, [profile.name]);
+
+  const handleNameSave = async () => {
+    if (!editedName.trim() || editedName === profile.name) {
+      setIsEditingName(false);
+      return;
+    }
+
+    setIsSavingName(true);
+    try {
+      const token = localStorage.getItem('verifierToken');
+      const res = await fetch(`${API}/profile/${profile.key}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ name: editedName.trim() })
+      });
+      
+      if (res.ok) {
+        onProfileUpdate({ name: editedName.trim() });
+        setIsEditingName(false);
+      } else {
+        alert('Failed to update name.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('An error occurred while saving.');
+    } finally {
+      setIsSavingName(false);
+    }
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Image must be less than 2MB');
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64String = reader.result;
+        const token = localStorage.getItem('verifierToken');
+        
+        const res = await fetch(`${API}/profile/${profile.key}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ profilePicture: base64String })
+        });
+        
+        if (res.ok) {
+          onProfileUpdate({ profilePicture: base64String });
+        } else {
+          alert('Failed to upload profile picture.');
+        }
+        setIsUploading(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      console.error(err);
+      setIsUploading(false);
+      alert('An error occurred while uploading.');
+    }
+  };
   return (
     <div className="profile-container">
       {/* Page Header */}
@@ -12,11 +95,73 @@ export default function MyProfile({ stats, profile, onSignOut }) {
 
       {/* Main Profile Info Card */}
       <div className="profile-card">
-        <div className="profile-avatar-large">
-          <User size={48} color="#ffffff" />
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          style={{ display: 'none' }} 
+          accept="image/*" 
+          onChange={handleFileChange} 
+        />
+        <div 
+          className="profile-avatar-large" 
+          style={{ overflow: 'hidden', padding: 0, cursor: isUploading ? 'wait' : 'pointer', position: 'relative' }}
+          onClick={() => !isUploading && fileInputRef.current.click()}
+          title="Click to change profile picture"
+        >
+          <img 
+            src={profile.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.name)}&background=021634&color=fff&size=128`} 
+            alt={profile.name}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: isUploading ? 0.5 : 1 }}
+          />
+          <div style={{
+            position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.5)', 
+            display: 'flex', justifyContent: 'center', padding: '4px', opacity: isUploading ? 1 : 0.8
+          }}>
+            <Upload size={14} color="#fff" />
+          </div>
         </div>
         <div className="profile-info">
-          <h3 className="profile-name">{profile.name}</h3>
+          {isEditingName ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+              <input 
+                type="text" 
+                value={editedName} 
+                onChange={(e) => setEditedName(e.target.value)}
+                style={{ 
+                  padding: '4px 8px', borderRadius: '4px', border: '1px solid #cbd5e1', 
+                  fontSize: '24px', fontWeight: 'bold', color: '#0f172a', width: '250px' 
+                }}
+                autoFocus
+              />
+              <button 
+                onClick={handleNameSave} 
+                disabled={isSavingName}
+                style={{ background: '#10b981', border: 'none', color: '#fff', padding: '6px', borderRadius: '4px', cursor: 'pointer', display: 'flex' }}
+                title="Save Name"
+              >
+                <Check size={16} />
+              </button>
+              <button 
+                onClick={() => { setIsEditingName(false); setEditedName(profile.name); }}
+                disabled={isSavingName}
+                style={{ background: '#ef4444', border: 'none', color: '#fff', padding: '6px', borderRadius: '4px', cursor: 'pointer', display: 'flex' }}
+                title="Cancel"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <h3 className="profile-name" style={{ margin: 0 }}>{profile.name}</h3>
+              <button 
+                onClick={() => setIsEditingName(true)}
+                style={{ background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px', display: 'flex' }}
+                title="Edit Name"
+              >
+                <Edit2 size={16} />
+              </button>
+            </div>
+          )}
           <p className="profile-title">{profile.role}</p>
           <div className="profile-metadata">
             <div className="profile-meta-item">
