@@ -1,7 +1,7 @@
 import React from 'react';
-import { Clock, History, Bell, MessageSquare, Shield } from 'lucide-react';
+import { Clock, History, Bell, MessageSquare, Shield, LogOut, Menu } from 'lucide-react';
 
-export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggleProfile }) {
+export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggleProfile, onSignOut, isCollapsed, toggleCollapse }) {
   const menuItems = [
     { id: 'pending', name: 'Pending Queue', icon: Clock },
     { id: 'history', name: 'My History', icon: History },
@@ -10,11 +10,24 @@ export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggl
   ];
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
       <div>
-        <div className="sidebar-header">
-          <Shield size={24} color="#3b82f6" />
-          <h1 className="sidebar-title">Identity Verifier</h1>
+        <div className="sidebar-header" style={{ justifyContent: isCollapsed ? 'center' : 'flex-start' }}>
+          {!isCollapsed && (
+            <>
+              <Shield size={24} color="#3b82f6" />
+              <h1 className="sidebar-title" style={{ flexGrow: 1 }}>Identity Verifier</h1>
+            </>
+          )}
+          <button 
+            onClick={toggleCollapse} 
+            style={{ 
+              background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', 
+              padding: '4px', display: 'flex', alignItems: 'center' 
+            }}
+          >
+            <Menu size={20} />
+          </button>
         </div>
 
         <nav className="sidebar-nav">
@@ -26,28 +39,47 @@ export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggl
                 onClick={() => setActiveTab(item.id)}
                 className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
               >
-                <IconComponent size={20} />
-                <span>{item.name}</span>
+                <IconComponent size={20} style={{ minWidth: '20px' }} />
+                {!isCollapsed && <span>{item.name}</span>}
               </button>
             );
           })}
         </nav>
       </div>
 
-      <div className="sidebar-footer">
+      <div className="sidebar-footer" style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: isCollapsed ? '16px 8px' : '16px' }}>
         <div 
           className="profile-trigger-card" 
           onClick={toggleProfile}
-          title="Click to switch between Eert and Gfgfg profiles"
+          title="View your profile"
+          style={{ width: '100%', margin: 0, justifyContent: isCollapsed ? 'center' : 'flex-start', padding: isCollapsed ? '12px 0' : '12px' }}
         >
           <div className="avatar-badge-circle">
             {currentProfile.name.charAt(0)}
           </div>
-          <div className="profile-trigger-info">
-            <span className="profile-trigger-name">{currentProfile.name}</span>
-            <span className="profile-trigger-sub">View Profile</span>
-          </div>
+          {!isCollapsed && (
+            <div className="profile-trigger-info">
+              <span className="profile-trigger-name">{currentProfile.name}</span>
+              <span className="profile-trigger-sub">View Profile</span>
+            </div>
+          )}
         </div>
+
+        <button 
+          onClick={onSignOut}
+          title="Log out"
+          style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+            width: '100%', padding: '10px 0', backgroundColor: 'rgba(220, 38, 38, 0.1)', color: '#ef4444',
+            border: '1px solid rgba(220, 38, 38, 0.2)', borderRadius: '8px',
+            cursor: 'pointer', transition: 'all 0.2s', fontWeight: '600', fontSize: '13px'
+          }}
+          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.2)'; e.currentTarget.style.color = '#f87171'; }}
+          onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.1)'; e.currentTarget.style.color = '#ef4444'; }}
+        >
+          <LogOut size={16} />
+          {!isCollapsed && <span>Log Out</span>}
+        </button>
       </div>
     </aside>
   );

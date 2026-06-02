@@ -23,6 +23,7 @@ function authHeaders() {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('pending');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [currentProfile, setCurrentProfile] = useState(() => {
     try { return JSON.parse(localStorage.getItem('verifierUser')) } catch { return null }
   });
@@ -234,15 +235,14 @@ export default function App() {
     }
   };
 
-  // Switch profiles dynamically (toggling Eert and Gfgfg) -> Disable this for real app
   const toggleProfile = () => {
-    addToast('Profile switching is disabled in production.', 'info');
+    setActiveTab('profile');
   };
 
   const renderContent = () => {
     switch (activeTab) {
       case 'pending':
-        return <PendingQueue pendingList={pendingList} loading={pendingLoading} onVerify={handleVerifyStudent} />;
+        return <PendingQueue pendingList={pendingList} loading={pendingLoading} onVerify={handleVerifyStudent} onRefresh={fetchQueue} />;
       case 'history':
         return <MyHistory history={history} loading={historyLoading} />;
       case 'alerts':
@@ -256,7 +256,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
       <div className="toast-container">
         {toasts.map((toast) => (
           <Toast
@@ -325,41 +325,12 @@ export default function App() {
             setActiveTab={setActiveTab}
             currentProfile={currentProfile}
             toggleProfile={toggleProfile}
+            onSignOut={handleSignOut}
+            isCollapsed={sidebarCollapsed}
+            toggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
           />
 
           <main className="main-content">
-            <div style={{ position: 'absolute', right: '48px', top: '40px', display: 'flex', gap: '12px', alignItems: 'center' }}>
-              {activeTab !== 'profile' && (
-                <button 
-                  onClick={() => setActiveTab('profile')} 
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px',
-                    borderRadius: '8px', backgroundColor: '#ffffff', border: '1px solid var(--border-color)',
-                    color: 'var(--text-primary)', fontSize: '13px', fontWeight: '600',
-                    cursor: 'pointer', boxShadow: 'var(--shadow-sm)', transition: 'all 0.2s'
-                  }}
-                  className="quick-profile-btn"
-                >
-                  My Profile
-                </button>
-              )}
-              {activeTab === 'pending' && (
-                <button
-                  onClick={() => fetchQueue()}
-                  disabled={pendingLoading}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px',
-                    borderRadius: '8px', backgroundColor: '#eff6ff', border: '1px solid #bfdbfe',
-                    color: 'var(--color-accent)', fontSize: '13px', fontWeight: '600',
-                    cursor: 'pointer', transition: 'all 0.2s'
-                  }}
-                >
-                  <RefreshCw size={14} />
-                  <span>{pendingLoading ? 'Refreshing...' : 'Refresh Queue'}</span>
-                </button>
-              )}
-            </div>
-
             {renderContent()}
           </main>
 

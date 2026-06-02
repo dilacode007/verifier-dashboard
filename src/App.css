@@ -70,6 +70,11 @@
   border-right: 1px solid rgba(255, 255, 255, 0.05);
   justify-content: space-between;
   padding-bottom: var(--footer-height);
+  transition: width var(--transition-speed) ease;
+}
+
+.sidebar.collapsed {
+  width: 80px;
 }
 
 .sidebar-header {
@@ -110,6 +115,11 @@
   background: transparent;
   width: 100%;
   text-align: left;
+}
+
+.sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 14px 0;
 }
 
 .nav-item:hover {
@@ -200,6 +210,11 @@
   padding-bottom: calc(var(--footer-height) + 60px);
   position: relative;
   overflow-y: auto;
+  transition: margin-left var(--transition-speed) ease;
+}
+
+.sidebar-collapsed .main-content {
+  margin-left: 80px;
 }
 
 /* Common Page Title and Header layout */

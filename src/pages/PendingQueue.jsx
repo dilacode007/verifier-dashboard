@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { User, Check, X, ShieldAlert, Award, FileText, CheckCircle2 } from 'lucide-react';
+import { User, Check, X, ShieldAlert, Award, FileText, CheckCircle2, RefreshCw } from 'lucide-react';
 
-export default function PendingQueue({ pendingList, onVerify, loading }) {
+export default function PendingQueue({ pendingList, onVerify, loading, onRefresh }) {
   const [selectedId, setSelectedId] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -44,9 +44,24 @@ export default function PendingQueue({ pendingList, onVerify, loading }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', animation: 'slideUp 0.4s ease-out' }}>
       {/* Page Header */}
-      <div className="page-header">
-        <h2 className="page-title">Pending Queue</h2>
-        <p className="page-subtitle">Verify student identities and authenticate university credentials</p>
+      <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <h2 className="page-title">Pending Queue</h2>
+          <p className="page-subtitle">Verify student identities and authenticate university credentials</p>
+        </div>
+        <button
+          onClick={onRefresh}
+          disabled={loading}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px',
+            borderRadius: '8px', backgroundColor: '#eff6ff', border: '1px solid #bfdbfe',
+            color: 'var(--color-accent)', fontSize: '13px', fontWeight: '600',
+            cursor: 'pointer', transition: 'all 0.2s'
+          }}
+        >
+          <RefreshCw size={14} />
+          <span>{loading ? 'Refreshing...' : 'Refresh Queue'}</span>
+        </button>
       </div>
 
       {pendingList.length === 0 ? (
