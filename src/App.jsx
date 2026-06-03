@@ -335,6 +335,65 @@ export default function App() {
           />
 
           <main className="main-content">
+            {/* Quick Profile Tab Link */}
+            <div className="quick-actions-bar">
+              {activeTab !== 'profile' && (
+                <button 
+                  onClick={() => setActiveTab('profile')} 
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid var(--border-color)',
+                    color: 'var(--text-primary)',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    boxShadow: 'var(--shadow-sm)',
+                    transition: 'all 0.2s'
+                  }}
+                  className="quick-profile-btn"
+                >
+                  My Profile
+                </button>
+              )}
+              {pendingList.length === 0 && (
+                <button
+                  onClick={() => {
+                    // Reset pending list to explore again!
+                    setPendingList([
+                      { id: 's1', name: 'Marcus Aurelius', studentId: 'STU-992-01', department: 'Philosophy & Liberal Arts', dob: '12/09/2005', expires: '06/30/2029', urgency: 'High' },
+                      { id: 's2', name: 'Ada Lovelace', studentId: 'STU-482-90', department: 'Computer Science & Engineering', dob: '12/10/2004', expires: '06/30/2028', urgency: 'High' },
+                      { id: 's3', name: 'Nikola Tesla', studentId: 'STU-109-54', department: 'Electrical Engineering & Power', dob: '07/10/2006', expires: '06/30/2030', urgency: 'Normal' },
+                      { id: 's4', name: 'Marie Curie', studentId: 'STU-332-11', department: 'Nuclear Science & Chemistry', dob: '11/07/2004', expires: '06/30/2028', urgency: 'Normal' },
+                      { id: 's5', name: 'Albert Einstein', studentId: 'STU-589-22', department: 'Theoretical Physics', dob: '03/14/2005', expires: '06/30/2029', urgency: 'Normal' }
+                    ]);
+                    addToast('Verification queue reset successfully.', 'info');
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '8px 16px',
+                    borderRadius: '8px',
+                    backgroundColor: '#eff6ff',
+                    border: '1px solid #bfdbfe',
+                    color: 'var(--color-accent)',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <RefreshCw size={14} />
+                  <span>Reload Queue</span>
+                </button>
+              )}
+            </div>
+
             {renderContent()}
           </main>
 
