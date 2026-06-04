@@ -218,43 +218,95 @@ export default function PendingQueue({ pendingList, onVerify, loading, onRefresh
         </div>
       )}
 
-      {/* Reject Modal */}
       {showRejectModal && selectedStudent && (
-        <div className="lock-screen" style={{ backgroundColor: 'rgba(2, 22, 52, 0.7)', backdropFilter: 'blur(5px)' }}>
-          <div className="lock-card" style={{ maxWidth: '440px', backgroundColor: '#ffffff', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}>
-            <div className="lock-logo-wrapper" style={{ backgroundColor: '#fef2f2', color: '#dc2626', borderColor: '#fecaca' }}>
-              <ShieldAlert size={32} />
+        <div style={{
+          position: 'fixed', inset: 0, zIndex: 9999,
+          backgroundColor: 'rgba(2, 22, 52, 0.65)', backdropFilter: 'blur(6px)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px'
+        }}>
+          <div style={{
+            backgroundColor: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '440px',
+            boxShadow: '0 24px 60px rgba(0,0,0,0.2)', overflow: 'hidden',
+            display: 'flex', flexDirection: 'column'
+          }}>
+            {/* Header band */}
+            <div style={{
+              backgroundColor: '#fef2f2', borderBottom: '1px solid #fecaca',
+              padding: '20px 24px', display: 'flex', alignItems: 'center', gap: '14px'
+            }}>
+              <div style={{
+                width: '40px', height: '40px', borderRadius: '10px',
+                backgroundColor: '#fee2e2', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+              }}>
+                <ShieldAlert size={20} color="#dc2626" />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: '700', color: '#1e293b' }}>Reject Verification</h3>
+                <p style={{ margin: 0, fontSize: '13px', color: '#64748b', marginTop: '2px' }}>
+                  This action will be permanently logged.
+                </p>
+              </div>
             </div>
-            <h3 className="lock-title" style={{ color: 'var(--text-primary)', fontSize: '20px' }}>Reject Verification</h3>
-            <p className="lock-subtitle" style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-              Specify the failure reason for <strong>{selectedStudent.name}</strong>. This log will be recorded.
-            </p>
 
-            <div className="form-group" style={{ width: '100%', marginBottom: '20px', textAlign: 'left' }}>
-              <label className="form-label" htmlFor="reject-reason">Failure Reason</label>
-              <textarea
-                id="reject-reason"
-                className="form-textarea"
-                placeholder="e.g., Expiry date passed, blur photo details, incorrect enrollment format..."
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                style={{ minHeight: '100px' }}
-              />
+            {/* Body */}
+            <div style={{ padding: '24px' }}>
+              <p style={{ margin: '0 0 20px', fontSize: '14px', color: '#475569', lineHeight: '1.6' }}>
+                You are rejecting the verification request for{' '}
+                <strong style={{ color: '#1e293b' }}>{selectedStudent.name}</strong>.
+                Please provide a clear failure reason below.
+              </p>
+
+              <div style={{ marginBottom: '8px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#374151', marginBottom: '8px' }}>
+                  Failure Reason
+                </label>
+                <textarea
+                  id="reject-reason"
+                  placeholder="e.g., Expiry date passed, blurry photo, incorrect enrollment format..."
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                  style={{
+                    width: '100%', minHeight: '100px', padding: '12px 14px',
+                    border: '1.5px solid #e2e8f0', borderRadius: '10px',
+                    fontSize: '14px', color: '#1e293b', lineHeight: '1.6',
+                    resize: 'vertical', outline: 'none', fontFamily: 'inherit',
+                    backgroundColor: '#f8fafc', boxSizing: 'border-box',
+                    transition: 'border-color 0.2s'
+                  }}
+                  onFocus={(e) => e.target.style.borderColor = '#f87171'}
+                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
+                />
+              </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', width: '100%' }}>
-              <button 
-                className="btn-submit" 
-                style={{ backgroundColor: '#cbd5e1', color: '#475569', boxShadow: 'none' }}
+            {/* Footer buttons */}
+            <div style={{
+              padding: '16px 24px', borderTop: '1px solid #f1f5f9',
+              display: 'flex', gap: '12px', justifyContent: 'flex-end'
+            }}>
+              <button
                 onClick={() => { setShowRejectModal(false); setRejectReason(''); }}
+                style={{
+                  padding: '10px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: '600',
+                  border: '1.5px solid #e2e8f0', backgroundColor: '#ffffff', color: '#64748b',
+                  cursor: 'pointer', transition: 'all 0.2s'
+                }}
+                onMouseOver={(e) => { e.currentTarget.style.backgroundColor = '#f8fafc'; e.currentTarget.style.borderColor = '#cbd5e1'; }}
+                onMouseOut={(e) => { e.currentTarget.style.backgroundColor = '#ffffff'; e.currentTarget.style.borderColor = '#e2e8f0'; }}
               >
                 Cancel
               </button>
-              <button 
-                className="btn-submit" 
-                style={{ backgroundColor: 'var(--color-danger)', boxShadow: 'none' }}
+              <button
                 onClick={submitReject}
+                style={{
+                  padding: '10px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: '600',
+                  border: 'none', backgroundColor: '#dc2626', color: '#ffffff',
+                  cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', gap: '8px'
+                }}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#b91c1c'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#dc2626'}
               >
+                <ShieldAlert size={15} />
                 Confirm Reject
               </button>
             </div>
