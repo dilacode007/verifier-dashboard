@@ -7,7 +7,8 @@ export default function Toast({ message, type, onClose }) {
       onClose();
     }, 4000);
     return () => clearTimeout(timer);
-  }, [onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const getIcon = () => {
     switch (type) {
