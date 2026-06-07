@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { History, ShieldCheck, ShieldAlert, Search } from 'lucide-react';
+import { History, ShieldCheck, ShieldAlert, Search, ExternalLink } from 'lucide-react';
 
 export default function MyHistory({ history, loading }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -90,6 +90,7 @@ export default function MyHistory({ history, loading }) {
                   <th>Decision</th>
                   <th>Reason/Note</th>
                   <th>Verified Time</th>
+                  <th>Blockchain Proof</th>
                 </tr>
               </thead>
               <tbody>
@@ -120,6 +121,26 @@ export default function MyHistory({ history, loading }) {
                     </td>
                     <td style={{ color: '#5a738e' }}>{item.notes || 'Document details verified.'}</td>
                     <td style={{ color: '#94a3b8', fontSize: '12px', fontWeight: '500' }}>{item.decidedAt}</td>
+                    <td>
+                      {item.polygonscanUrl ? (
+                        <a
+                          href={item.polygonscanUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '4px',
+                            color: '#7c3aed', fontSize: '12px', fontWeight: '600',
+                            textDecoration: 'none',
+                          }}
+                          onMouseOver={e => e.currentTarget.style.textDecoration = 'underline'}
+                          onMouseOut={e => e.currentTarget.style.textDecoration = 'none'}
+                        >
+                          <ExternalLink size={12} /> View Proof
+                        </a>
+                      ) : (
+                        <span style={{ color: '#cbd5e1', fontSize: '12px' }}>—</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

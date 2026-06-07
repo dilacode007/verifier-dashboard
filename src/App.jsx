@@ -152,12 +152,21 @@ export default function App() {
         return;
       }
       
+      const responseData = await res.json();
+
       // Optimistically remove from queue
       setPendingList((prev) => prev.filter((s) => s.id !== student.id));
 
-      // Add to local history immediately
+      // Add to local history immediately (including blockchain proof if available)
       const now = new Date().toLocaleString();
-      setHistory((prev) => [{ ...student, decision, decidedAt: now, notes: note }, ...prev]);
+      setHistory((prev) => [{
+        ...student,
+        decision,
+        decidedAt: now,
+        notes: note,
+        blockchainTxHash: responseData.blockchainTxHash || null,
+        polygonscanUrl:   responseData.polygonscanUrl   || null,
+      }, ...prev]);
 
       addToast(
         `${decision === 'Approved' ? 'Approved' : 'Rejected'}: ${student.name}'s identity credentials logged!`,
