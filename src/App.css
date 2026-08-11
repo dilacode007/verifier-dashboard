@@ -11,7 +11,7 @@
   /* Text Colors */
   --text-primary: #061d3a;
   --text-secondary: #5a738e;
-  --text-sidebar: #a0aec0;
+  --text-sidebar: #e2e8f0;
   --text-sidebar-active: #ffffff;
   
   /* Accent Colors */
@@ -22,8 +22,8 @@
   --color-danger: #dc2626;
 
   /* Card Colors matching the statistics in images */
-  --stat-verified-bg: #ffeeee;
-  --stat-verified-text: #800000;
+  --stat-verified-bg: #eff6ff;
+  --stat-verified-text: #1d4ed8;
   --stat-approved-bg: #f0fdf4;
   --stat-approved-text: #15803d;
   --stat-rejected-bg: #fef2f2;

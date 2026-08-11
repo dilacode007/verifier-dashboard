@@ -79,12 +79,12 @@ export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggl
           title="Log out"
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
-            width: '100%', padding: '10px 0', backgroundColor: 'rgba(220, 38, 38, 0.1)', color: '#ef4444',
-            border: '1px solid rgba(220, 38, 38, 0.2)', borderRadius: '8px',
+            width: '100%', padding: '10px 0', backgroundColor: 'rgba(255, 255, 255, 0.1)', color: '#ffffff',
+            border: '1px solid rgba(255, 255, 255, 0.2)', borderRadius: '8px',
             cursor: 'pointer', transition: 'all 0.2s', fontWeight: '600', fontSize: '13px'
           }}
-          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.2)'; e.currentTarget.style.color = '#f87171'; }}
-          onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'rgba(220, 38, 38, 0.1)'; e.currentTarget.style.color = '#ef4444'; }}
+          onMouseOver={(e) => { e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'; e.currentTarget.style.color = '#ffffff'; }}
+          onMouseOut={(e) => { e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)'; e.currentTarget.style.color = '#ffffff'; }}
         >
           <LogOut size={16} />
           {!isCollapsed && <span>Log Out</span>}

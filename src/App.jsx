@@ -228,7 +228,8 @@ export default function App() {
         membershipDate: `Member since ${new Date().toLocaleDateString()}`,
         avgProcessingTime: '2.5 min',
         certificationLevel: 'Level 2 - Authorized',
-        lastLogin: data.verifier.lastLogin ? new Date(data.verifier.lastLogin).toLocaleString() : 'Just now'
+        lastLogin: data.verifier.lastLogin ? new Date(data.verifier.lastLogin).toLocaleString() : 'Just now',
+        profilePicture: data.verifier.profilePicture || null
       };
 
       localStorage.setItem('verifierToken', data.token);
