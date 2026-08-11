@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import logoImg from './assets/logo.jpg';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
 import Toast from './components/Toast';
@@ -283,8 +284,8 @@ export default function App() {
 
       {isSignedOut ? (
         <div className="lock-screen">
-          <div className="login-logo-circle">
-            <Shield size={28} color="#021634" />
+          <div className="login-logo-circle" style={{ overflow: 'hidden', padding: 0, border: 'none', background: 'transparent' }}>
+            <img src={logoImg} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
           </div>
           <h2 className="login-portal-title">Identity Verifier Portal</h2>
           <p className="login-portal-subtitle">University Student Enrollment System</p>
@@ -321,7 +322,7 @@ export default function App() {
                 />
               </div>
 
-              <button type="submit" disabled={loginLoading} className="btn-submit" style={{ backgroundColor: '#021634', height: '48px', borderRadius: '6px', marginTop: '12px', width: '100%', gap: '8px' }}>
+              <button type="submit" disabled={loginLoading} className="btn-submit" style={{ backgroundColor: '#800000', height: '48px', borderRadius: '6px', marginTop: '12px', width: '100%', gap: '8px' }}>
                 <LogIn size={16} />
                 <span>{loginLoading ? 'Signing In...' : 'Sign In'}</span>
               </button>

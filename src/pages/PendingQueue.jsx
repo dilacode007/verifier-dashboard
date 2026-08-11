@@ -91,7 +91,7 @@ export default function PendingQueue({ pendingList, onVerify, loading, onRefresh
                     onClick={() => setSelectedId(student.id)}
                   >
                     <div className="student-item-info">
-                      <div className="student-avatar" style={{ backgroundColor: isHighUrgency ? '#ef4444' : '#0f4c81' }}>
+                      <div className="student-avatar" style={{ backgroundColor: isHighUrgency ? '#ef4444' : '#800000' }}>
                         {student.name.charAt(0)}
                       </div>
                       <div className="student-details">

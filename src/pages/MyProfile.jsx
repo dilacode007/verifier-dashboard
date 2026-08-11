@@ -109,7 +109,7 @@ export default function MyProfile({ stats, profile, onSignOut, onProfileUpdate }
           title="Click to change profile picture"
         >
           <img 
-            src={profile.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.name)}&background=021634&color=fff&size=128`} 
+            src={profile.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.name)}&background=800000&color=fff&size=128`} 
             alt={profile.name}
             style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: isUploading ? 0.5 : 1 }}
           />

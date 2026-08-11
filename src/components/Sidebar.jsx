@@ -1,5 +1,6 @@
 import React from 'react';
 import { Clock, History, Bell, MessageSquare, Shield, LogOut, Menu } from 'lucide-react';
+import logoImg from '../assets/logo.jpg';
 
 export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggleProfile, onSignOut, isCollapsed, toggleCollapse }) {
   const menuItems = [
@@ -15,8 +16,12 @@ export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggl
         <div className="sidebar-header" style={{ justifyContent: isCollapsed ? 'center' : 'flex-start' }}>
           {!isCollapsed && (
             <>
-              <Shield size={24} color="#3b82f6" />
-              <h1 className="sidebar-title" style={{ flexGrow: 1 }}>Identity Verifier</h1>
+              <div style={{ width: 48, height: 48, overflow: 'hidden', background: 'white', borderRadius: '50%', flexShrink: 0 }}>
+                <img src={logoImg} alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              </div>
+              <h1 className="sidebar-title" style={{ flexGrow: 1, fontSize: '15px', lineHeight: '1.3', margin: 0 }}>
+                Verifier<br />Dashboard
+              </h1>
             </>
           )}
           <button 
@@ -56,7 +61,7 @@ export default function Sidebar({ activeTab, setActiveTab, currentProfile, toggl
         >
           <div className="avatar-badge-circle" style={{ overflow: 'hidden', padding: 0 }}>
             <img 
-              src={currentProfile.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentProfile.name)}&background=021634&color=fff&size=128`} 
+              src={currentProfile.profilePicture || `https://ui-avatars.com/api/?name=${encodeURIComponent(currentProfile.name)}&background=800000&color=fff&size=128`} 
               alt={currentProfile.name}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />

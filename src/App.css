@@ -1,7 +1,7 @@
 /* CSS Variables for Premium Identity Verifier Brand Theme */
 :root {
   /* Color Palette */
-  --bg-sidebar: #021634;       /* Deep Navy Blue */
+  --bg-sidebar: #800000;       /* Deep Navy Blue */
   --bg-sidebar-hover: rgba(255, 255, 255, 0.08);
   --bg-sidebar-active: rgba(255, 255, 255, 0.12);
   --bg-main: #f4f6fa;          /* Extremely light grayish-blue */
@@ -15,15 +15,15 @@
   --text-sidebar-active: #ffffff;
   
   /* Accent Colors */
-  --color-accent: #0f4c81;
-  --color-accent-hover: #0a3d6a;
+  --color-accent: #800000;
+  --color-accent-hover: #660000;
   --color-warning: #d97706;
   --color-success: #16a34a;
   --color-danger: #dc2626;
 
   /* Card Colors matching the statistics in images */
-  --stat-verified-bg: #eef4ff;
-  --stat-verified-text: #1e40af;
+  --stat-verified-bg: #ffeeee;
+  --stat-verified-text: #800000;
   --stat-approved-bg: #f0fdf4;
   --stat-approved-text: #15803d;
   --stat-rejected-bg: #fef2f2;
@@ -347,7 +347,7 @@
 }
 
 .profile-card {
-  background: linear-gradient(135deg, #06234d 0%, #03142e 100%);
+  background: linear-gradient(135deg, #800000 0%, #4d0000 100%);
   border-radius: var(--border-radius-lg);
   padding: 40px;
   color: #ffffff;
@@ -1271,7 +1271,7 @@
 .login-card-title {
   font-size: 22px;
   font-weight: 800;
-  color: #021634;
+  color: #800000;
   margin-bottom: 4px;
   text-align: left;
 }
