@@ -80,7 +80,7 @@ export default function Feedback({ onAddToast }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Phone size={14} color="#5a738e" />
               <span>Phone: </span>
-              <span style={{ fontWeight: '600' }}>+1 (555) 123-4567</span>
+              <span style={{ fontWeight: '600' }}>+94 (11) 1123 4567</span>
             </div>
           </div>
         </div>
